@@ -1,14 +1,35 @@
 # Debian Remote APK
 
-Android WebView wrapper for your existing Codespaces desktop on port 6080.
-No VNC service is added; it opens the existing web desktop URL.
+Android WebView wrapper for the existing Codespaces desktop at port 6080.
+It does not install or require a separate VNC server.
 
-## Build
-1. Create a GitHub repository and upload these project files.
-2. Open Actions -> Build Debian Remote APK -> Run workflow.
-3. Open the completed workflow run and download the `Debian-Remote-APK` artifact.
-4. Extract the ZIP and install `app-debug.apk` on Android.
+## IMPORTANT: upload the project files, not the ZIP as one file
 
-If the Codespaces forwarded port requires GitHub sign-in, change port 6080 visibility to Public
-only if you understand that anyone with the URL may be able to reach the desktop. Keep sensitive
-files and accounts out of that desktop. The app uses the URL configured in MainActivity.java.
+Extract this ZIP first. Upload the CONTENTS of the extracted folder to the
+ROOT of your GitHub repository. The repository root must directly contain:
+
+- `settings.gradle`
+- `build.gradle`
+- `gradle.properties`
+- `app/`
+- `.github/`
+
+Do not leave everything nested inside another `DebianRemoteAPK/` folder,
+and do not upload only `Debian-Remote-APK-Project.zip`.
+
+## Build APK
+
+1. Open the repository on GitHub.
+2. Confirm that `app/build.gradle` is visible inside the `app` folder.
+3. Open Actions -> Build Debian Remote APK -> Run workflow.
+4. Download the `Debian-Remote-APK` artifact from the completed run.
+5. Extract the artifact ZIP and install `app-debug.apk` on Android.
+
+The workflow uses Java 17 and Gradle 8.9, matching Android Gradle Plugin 8.7.x.
+
+## Security note
+
+The APK opens the configured Codespaces forwarded-port URL. If the port is
+private, GitHub authentication may be required and an embedded WebView may
+not complete every login flow. Do not make the desktop public if it contains
+sensitive files or accounts.
