@@ -1,3 +1,4 @@
+
 package com.rozari.debianremote;
 
 import android.app.Activity;
@@ -20,6 +21,8 @@ public class MainActivity extends Activity {
 
     private final String URL =
         "https://ideal-space-cod-9j5gr59xpx297w4-6080.app.github.dev/";
+
+    private float zoom = 1.0f;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,15 +48,25 @@ public class MainActivity extends Activity {
 
         addButton("↻", () -> web.reload());
 
-        addButton("+", () -> web.zoomIn());
+        addButton("−", () -> {
+            zoom = Math.max(0.5f, zoom - 0.1f);
+            web.evaluateJavascript(
+                "document.body.style.zoom='" + zoom + "'", null
+            );
+        });
 
-        addButton("−", () -> web.zoomOut());
+        addButton("+", () -> {
+            zoom = Math.min(2.0f, zoom + 0.1f);
+            web.evaluateJavascript(
+                "document.body.style.zoom='" + zoom + "'", null
+            );
+        });
 
-        addButton("⌨", () -> {
-            web.requestFocus();
-            ((android.view.inputmethod.InputMethodManager)
-                getSystemService(INPUT_METHOD_SERVICE))
-                .showSoftInput(web, 0);
+        addButton("100%", () -> {
+            zoom = 1.0f;
+            web.evaluateJavascript(
+                "document.body.style.zoom='1'", null
+            );
         });
 
         addButton("Hide", () -> {
@@ -65,8 +78,7 @@ public class MainActivity extends Activity {
 
         root.addView(toolbar,
             new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                48
+                LinearLayout.LayoutParams.MATCH_PARENT, 48
             )
         );
 
@@ -76,15 +88,24 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
-        settings.setLoadWithOverviewMode(true);
+
+        // Desktop-style viewport
         settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
+
+        // Zoom support
         settings.setSupportZoom(true);
         settings.setBuiltInZoomControls(true);
         settings.setDisplayZoomControls(false);
+        settings.setTextZoom(100);
+
+        // Rendering
         settings.setMediaPlaybackRequiresUserGesture(false);
 
+        web.setInitialScale(75);
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient());
+
         web.setBackgroundColor(Color.BLACK);
 
         root.addView(web,
@@ -107,7 +128,7 @@ public class MainActivity extends Activity {
         Button button = new Button(this);
         button.setText(title);
         button.setTextColor(Color.WHITE);
-        button.setTextSize(14);
+        button.setTextSize(12);
         button.setBackgroundColor(Color.TRANSPARENT);
         button.setOnClickListener(v -> action.run());
 
@@ -127,12 +148,6 @@ public class MainActivity extends Activity {
         } else {
             super.onBackPressed();
         }
-    }
-
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        if (web != null) web.saveState(outState);
-        super.onSaveInstanceState(outState);
     }
 
     @Override
